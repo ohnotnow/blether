@@ -19,11 +19,12 @@ struct ReplyPlanner: Sendable {
     /// `text` is already markdown-stripped and non-empty. With `includeMain` false the summariser is
     /// never called and only the preamble (if any) comes back; a preamble failure is then log only.
     /// `mainCap` is the provider's `maxMainCharacters` and `markupHint` its `markupHint`. A `classifier`
-    /// runs alongside the summary and colours the main clip; its failure is log only.
-    func plan(_ text: String, monologuePersona: Persona?, mainPersona: Persona?, includePreamble: Bool, includeMain: Bool, mainCap: Int, markupHint: String? = nil, classifier: (any ToneClassifier)? = nil) async -> [PlannedClip] {
+    /// runs alongside the summary and colours the main clip; its failure is log only. With `shorten`
+    /// false a long reply is spoken as it is, up to `mainCap`, and the summariser is never called.
+    func plan(_ text: String, monologuePersona: Persona?, mainPersona: Persona?, includePreamble: Bool, includeMain: Bool, mainCap: Int, markupHint: String? = nil, classifier: (any ToneClassifier)? = nil, shorten: Bool = true) async -> [PlannedClip] {
         async let preambleResult = preamble(for: text, persona: includePreamble ? monologuePersona : nil)
         async let toneResult = tone(of: text, classifier: includeMain ? classifier : nil)
-        let summary: Result<String, RoleFailure>? = includeMain ? await self.summary(of: text, persona: mainPersona, markupHint: markupHint) : nil
+        let summary: Result<String, RoleFailure>? = includeMain ? await self.summary(of: text, persona: mainPersona, markupHint: markupHint, shorten: shorten) : nil
         let preamble = await preambleResult
         let tone = await toneResult
 
@@ -79,10 +80,15 @@ struct ReplyPlanner: Sendable {
         }
     }
 
-    /// The raw text when short or when the model returned nothing; a failure only when the call threw.
-    private func summary(of text: String, persona: Persona?, markupHint: String?) async -> Result<String, RoleFailure> {
+    /// The raw text when short, when shortening is off, or when the model returned nothing; a failure
+    /// only when the call threw.
+    private func summary(of text: String, persona: Persona?, markupHint: String?, shorten: Bool) async -> Result<String, RoleFailure> {
         let words = text.split(whereSeparator: \.isWhitespace).count
         guard words > Self.summaryWordThreshold else { return .success(text) }
+        guard shorten else {
+            Log.log("summary: shortening is off for this provider, \(words) words spoken in full")
+            return .success(text)
+        }
         do {
             let raw = try await llm.complete(system: Prompts.summary(preservingVoiceOf: persona, markupHint: markupHint), user: text)
             let rewritten = raw.trimmingCharacters(in: CharacterSet(charactersIn: "\"'")).trimmingCharacters(in: .whitespacesAndNewlines)

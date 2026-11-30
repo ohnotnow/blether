@@ -195,7 +195,7 @@ final class HookServer: @unchecked Sendable {
         let label = profile.map { " (profile: \($0))" } ?? ""
         switch payload.hookEventName {
         case "Stop":
-            let text = SpeechText.stripMarkdown(payload.lastAssistantMessage ?? "")
+            let text = SpeechText.shortenPaths(SpeechText.stripMarkdown(payload.lastAssistantMessage ?? ""))
             guard !text.isEmpty else {
                 Log.log("hook Stop: empty reply, nothing to speak")
                 return

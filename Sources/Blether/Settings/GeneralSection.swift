@@ -29,6 +29,7 @@ struct GeneralSection: View {
             ChimePicker(settings: settings)
             SettingToggle("Preamble", "Off skips the in-character line before the reply.", isOn: $settings.speaksPreamble)
             SettingToggle("Reply", "Off plays only the preamble.", isOn: $settings.speaksMainReply)
+            SettingToggle("Shorten long replies on local voices", "On has the LLM shorten a reply over 60 words when Kokoro or Pocket speaks it. Off reads it in full. API voices always shorten long replies.", isOn: $settings.shortensLocalReplies)
             SettingToggle("Notifications", "Off ignores Claude Code's Notification events. On speaks a short in-character line when Claude is waiting for you.", isOn: $settings.speaksNotifications)
             SettingToggle("Listen after Claude replies", "On opens the microphone when a reply finishes and sends what you say to that Claude Code session. Off never opens the microphone.", isOn: listening)
         }

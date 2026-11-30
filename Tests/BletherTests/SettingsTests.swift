@@ -53,6 +53,13 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(settings.listensAfterReply)
     }
 
+    @MainActor func testShortenLocalRepliesDefaultsOffAndRoundTrips() {
+        let settings = settings
+        XCTAssertFalse(settings.shortensLocalReplies, "local voices read long replies in full until asked")
+        settings.shortensLocalReplies = true
+        XCTAssertTrue(self.settings.shortensLocalReplies, "a second instance sees it")
+    }
+
     @MainActor func testMicrophoneIDDefaultsToSystemDefaultAndRoundTrips() {
         let settings = settings
         XCTAssertNil(settings.microphoneID)

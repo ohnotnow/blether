@@ -30,7 +30,12 @@ The name is Scots for a long chatty back-and-forth.
   Replies queue rather than talk over each other, and a hotkey stops
   everything.
 - One LLM writes a short in-character preamble, compresses long replies for
-  listening, and quips in character when Claude is waiting for you.
+  listening, and quips in character when Claude is waiting for you. The
+  local voices (Kokoro and Pocket) read long replies in full unless you
+  switch on "Shorten long replies on local voices" in Settings > General.
+- File paths and web links are shortened before they are spoken:
+  `Sources/Blether/SpeechText.swift:42` is read as "SpeechText", and a link
+  as just its site name.
 - Profiles pair a speech provider with a voice and persona per role, and a
   hook picks its profile by URL.
 - Optional tone: a classifier reads the mood of each reply and voices that

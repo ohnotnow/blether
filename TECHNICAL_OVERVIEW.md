@@ -18,11 +18,17 @@ Everything is wired together at launch in `Sources/Blether/BletherApp.swift`.
 1. Claude Code's Stop hook posts its JSON payload to `/hook`, with
    `?profile=<name>` optionally naming a profile and `?pid=$PPID` naming the
    Claude Code process. Blether answers as soon as the payload decodes.
-2. `HookPayload` pulls out the last assistant reply and `SpeechText` strips
-   the markdown.
+2. `HookPayload` pulls out the last assistant reply, `SpeechText` strips
+   the markdown, and `SpeechText.shortenPaths` turns each file path into its
+   bare name and each web link into its host. A word is a path only if it
+   has a slash and ends in a file extension, or starts with `/` or `~/`, so
+   "and/or" and "24/7" survive.
 3. `SpeechPipeline` hands the text to `Speech/ReplyPlanner`. One LLM call
    writes a one-line preamble in the persona's voice and, for replies over
-   60 words, a compressed version of the reply for listening. A reply that
+   60 words, a compressed version of the reply for listening. A local
+   provider (`ProviderRegistry.localIDs`) skips the compression and reads
+   the reply in full unless "Shorten long replies on local voices"
+   (`AppSettings.shortensLocalReplies`, off by default) is on. A reply that
    arrives while audio is already playing skips the preamble, as does any
    reply while listening is on.
 4. If tone is on, `Speech/ToneClassifier` labels the reply's mood (nine
@@ -33,8 +39,8 @@ Everything is wired together at launch in `Sources/Blether/BletherApp.swift`.
 5. `Speech/Pronunciations` swaps each clip's text for its phonetic
    spellings (below). The planner and the LLM never see the swapped text.
 6. The profile's provider renders each line to audio. API providers are
-   capped at 800 characters after compression, Kokoro at 3000, because the
-   API providers bill per character.
+   capped at 800 characters after compression, Kokoro and Pocket at 3000,
+   because the API providers bill per character.
 7. Clips join `PlaybackQueue` and play in order. Stop kills the current clip
    and drops the queue. With listening on, stop skips straight to the mic.
    With "Keep recent clips" on, `Speech/RecentClips` copies each clip to

@@ -374,6 +374,31 @@ final class SpeechPipelineTests: XCTestCase {
         XCTAssertTrue(llm.calls.first { $0.system.contains("Compress") }!.system.contains("- You may use [sigh]."))
     }
 
+    // MARK: - Shortening on local voices (blether-tCbyJ)
+
+    func testALocalProviderReadsALongReplyInFullByDefault() async {
+        settings.speaksPreamble = false
+        let kokoro = RecordingProvider(name: "kokoro", maxMainCharacters: 3000)
+        await pipeline(provider: kokoro).speak(long)
+        XCTAssertEqual(kokoro.calls.map(\.text), [long])
+        XCTAssertEqual(llm.summaryCalls, 0)
+    }
+
+    func testALocalProviderShortensWhenAskedTo() async {
+        settings.speaksPreamble = false
+        settings.shortensLocalReplies = true
+        let pocket = RecordingProvider(name: "pocket", maxMainCharacters: 3000)
+        await pipeline(provider: pocket).speak(long)
+        XCTAssertEqual(pocket.calls.map(\.text), ["Compressed."])
+    }
+
+    func testAnAPIProviderShortensWhateverTheSetting() async {
+        settings.speaksPreamble = false
+        settings.shortensLocalReplies = false
+        await pipeline().speak(long)
+        XCTAssertEqual(provider.calls.map(\.text), ["Compressed."])
+    }
+
     // MARK: - Chunks (blether-vNbF9)
 
     func testAChunkingProviderSpeaksTheReplyInOrderedChunksAndArmsAfterTheLast() async {

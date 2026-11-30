@@ -33,6 +33,7 @@ final class AppSettings {
         static let isEnabled = "isEnabled"
         static let speaksPreamble = "speaksPreamble"
         static let speaksMainReply = "speaksMainReply"
+        static let shortensLocalReplies = "shortensLocalReplies"
         static let speaksNotifications = "speaksNotifications"
         static let chimesWhenSilent = "chimesWhenSilent"
         static let chimeSound = "chimeSound"
@@ -252,6 +253,13 @@ final class AppSettings {
     var speaksMainReply: Bool {
         get { flag(Key.speaksMainReply) }
         set { defaults.set(newValue, forKey: Key.speaksMainReply); revision += 1 }
+    }
+
+    /// Let the LLM shorten a long reply when a local provider speaks it. Off by default: the local
+    /// voices cost nothing per character, so the reply is read in full. API providers always shorten.
+    var shortensLocalReplies: Bool {
+        get { _ = revision; return defaults.bool(forKey: Key.shortensLocalReplies) }
+        set { defaults.set(newValue, forKey: Key.shortensLocalReplies); revision += 1 }
     }
 
     /// Speak a short in-character line on a Notification hook event. Off ignores those events.

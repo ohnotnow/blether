@@ -53,6 +53,8 @@ final class SpeechPipeline: Sendable {
         /// nil when the preamble is wanted; otherwise why it is not, for the log.
         let preambleSkipReason: String?
         let speaksMainReply: Bool
+        /// False when a local provider speaks and the user has not asked for long replies to be shortened.
+        let shortensReply: Bool
         let monologuePersona: Persona?
         let mainPersona: Persona?
         let voices: [Role: String]
@@ -81,15 +83,17 @@ final class SpeechPipeline: Sendable {
         let snapshot = await MainActor.run {
             let profile = resolveProfile(named: name)
             let llm = makeLLM(settings)
+            let provider = registry.provider(id: profile.providerID)
             return Snapshot(
                 generation: queue.generation,
                 // Playback rule 3: no preamble while listening is on. Rule 4: none when the reply will queue behind audio already playing.
                 preambleSkipReason: !settings.speaksPreamble ? "preamble is off" : settings.listensAfterReply ? "listening is on" : queue.isPlaying ? "audio already playing" : nil,
                 speaksMainReply: settings.speaksMainReply,
+                shortensReply: settings.shortensLocalReplies || !ProviderRegistry.localIDs.contains(provider.name),
                 monologuePersona: settings.persona(for: .monologue, in: profile),
                 mainPersona: settings.persona(for: .main, in: profile),
                 voices: Dictionary(uniqueKeysWithValues: Role.allCases.map { ($0, settings.voiceID(for: $0, in: profile)) }),
-                provider: registry.provider(id: profile.providerID),
+                provider: provider,
                 llm: llm,
                 classifier: classifier(for: settings.toneSource, llm: llm),
                 pronunciations: settings.pronunciations
@@ -106,7 +110,7 @@ final class SpeechPipeline: Sendable {
         let clips = await ReplyPlanner(llm: snapshot.llm).plan(
             text, monologuePersona: snapshot.monologuePersona, mainPersona: snapshot.mainPersona,
             includePreamble: includePreamble, includeMain: snapshot.speaksMainReply, mainCap: provider.maxMainCharacters, markupHint: provider.markupHint,
-            classifier: snapshot.classifier
+            classifier: snapshot.classifier, shorten: snapshot.shortensReply
         )
 
         // The planner logs the preamble; this is the reply as it will be spoken, summarised or not.

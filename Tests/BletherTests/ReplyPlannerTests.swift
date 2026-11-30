@@ -51,6 +51,19 @@ final class ReplyPlannerTests: XCTestCase {
         XCTAssertEqual(llm.calls[1].system, Prompts.summary, "no persona, no hint: the bare prompt")
     }
 
+    func testShortenOffSpeaksALongReplyInFullAndNeverCallsTheSummariser() async {
+        let clips = await planner.plan(long, monologuePersona: nil, mainPersona: nil, includePreamble: false, includeMain: true, mainCap: 3000, shorten: false)
+        XCTAssertEqual(clips, [PlannedClip(text: long, role: .main)])
+        XCTAssertEqual(llm.summaryCalls, 0)
+    }
+
+    func testShortenOffStillCapsTheReply() async {
+        let text = Array(repeating: "abcdefghi", count: 400).joined(separator: " ")
+        let clips = await planner.plan(text, monologuePersona: nil, mainPersona: nil, includePreamble: false, includeMain: true, mainCap: 3000, shorten: false)
+        XCTAssertLessThanOrEqual(clips[0].text.count, 3001)
+        XCTAssertTrue(clips[0].text.hasSuffix("…"))
+    }
+
     func testMainClipUsesTheProvidersLargerCap() async {
         llm.summaryScript = { _ in "" }
         let text = Array(repeating: "abcdefghi", count: 200).joined(separator: " ")

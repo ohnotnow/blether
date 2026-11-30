@@ -16,6 +16,52 @@ enum SpeechText {
         return s.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Shortens file paths and web links so a voice does not read every folder aloud:
+    /// `Sources/Blether/Speech/ReplyPlanner.swift:42` becomes "ReplyPlanner" and
+    /// `https://huggingface.co/Ekam/Libra-TTS` becomes "huggingface.co". A word counts as a path
+    /// only if it has a slash and ends in a file extension, or starts with `/` or `~/`, so "and/or",
+    /// "24/7" and "TCP/IP" are left alone. Punctuation around the word is kept.
+    static func shortenPaths(_ text: String) -> String {
+        let regex = try! NSRegularExpression(pattern: #"\S*/\S*"#)
+        var result = ""
+        var last = text.startIndex
+        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let range = Range(match.range, in: text) else { continue }
+            result += text[last..<range.lowerBound]
+            result += shortenedWord(String(text[range]))
+            last = range.upperBound
+        }
+        return result + text[last...]
+    }
+
+    private static func shortenedWord(_ word: String) -> String {
+        let opening = word.prefix { "(\"'[<".contains($0) }
+        let afterOpening = word.dropFirst(opening.count)
+        let closing = String(afterOpening.reversed().prefix { ".,;:!?)\"']>".contains($0) }.reversed())
+        let core = String(afterOpening.dropLast(closing.count))
+
+        if let host = webHost(core) { return opening + host + closing }
+
+        // A line number or range after a path: file.swift:42, file.swift:42-50, file.swift:42:7.
+        let path = core.replacingOccurrences(of: #":\d+([-:]\d+)*$"#, with: "", options: .regularExpression)
+        guard path.range(of: #"^[\w.@+~/-]+$"#, options: .regularExpression) != nil else { return word }
+        let components = path.split(separator: "/")
+        guard let file = components.last else { return word }
+        let rooted = path.hasPrefix("/") || path.hasPrefix("~/")
+        let hasExtension = !path.hasSuffix("/") && file.range(of: #"^(\.[A-Za-z][\w-]*|[^.].*\.[A-Za-z][A-Za-z0-9]*)$"#, options: .regularExpression) != nil
+        guard rooted || hasExtension else { return word }
+        let name = file.hasPrefix(".") ? Substring(file) : file.prefix { $0 != "." }
+        return opening + name + closing
+    }
+
+    /// "huggingface.co" for `https://huggingface.co/Ekam/Libra-TTS`; nil when `word` is not a web link.
+    private static func webHost(_ word: String) -> String? {
+        guard let match = word.range(of: #"^https?://[^/?#\s]+"#, options: .regularExpression) else { return nil }
+        var host = word[match].split(separator: "/").last.map(String.init) ?? ""
+        if host.hasPrefix("www.") { host.removeFirst(4) }
+        return host.isEmpty ? nil : host
+    }
+
     /// Last-resort length bound before synthesis. Cuts at the last space under the limit and
     /// marks the cut with an ellipsis. Port of cap_length in claude-speaks' text_util.py.
     static func cap(_ text: String, limit: Int) -> String {

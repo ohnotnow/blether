@@ -74,3 +74,43 @@ final class SpeechTextHelpersTests: XCTestCase {
         XCTAssertEqual(SpeechText.firstLine("  \n "), "")
     }
 }
+
+final class ShortenPathsTests: XCTestCase {
+    func testAPathBecomesItsFileNameWithoutFoldersOrExtension() {
+        XCTAssertEqual(SpeechText.shortenPaths("See Sources/Blether/Speech/ReplyPlanner.swift for it."), "See ReplyPlanner for it.")
+    }
+
+    func testLineNumbersAndRangesGo() {
+        XCTAssertEqual(SpeechText.shortenPaths("Sources/Blether/SpeechText.swift:42 and Tests/A.swift:10-20, then x/B.swift:3:7."), "SpeechText and A, then B.")
+    }
+
+    func testTheSameFileNamedSeveralTimesIsShortEveryTime() {
+        let path = "Sources/Blether/Speech/ReplyPlanner.swift"
+        XCTAssertEqual(SpeechText.shortenPaths("\(path) calls \(path), so \(path):12 wins."), "ReplyPlanner calls ReplyPlanner, so ReplyPlanner wins.")
+    }
+
+    func testRootedPathsShortenWithOrWithoutAnExtension() {
+        XCTAssertEqual(SpeechText.shortenPaths("The log is ~/Library/Logs/blether.log and uv is in /opt/homebrew/bin/uv."), "The log is blether and uv is in uv.")
+        XCTAssertEqual(SpeechText.shortenPaths("Look in ~/Library/Logs/ first."), "Look in Logs first.")
+    }
+
+    func testAWebLinkBecomesItsHost() {
+        XCTAssertEqual(SpeechText.shortenPaths("It is at https://huggingface.co/Ekam/Libra-TTS."), "It is at huggingface.co.")
+        XCTAssertEqual(SpeechText.shortenPaths("(see http://www.example.com/a?b=c)"), "(see example.com)")
+        XCTAssertEqual(SpeechText.shortenPaths("Try https://example.com"), "Try example.com")
+    }
+
+    func testWordsWithASlashButNoFileShapeAreLeftAlone() {
+        let text = "Use and/or, 24/7, TCP/IP, 1/2, km/h and 30/11/2026. Sources/Blether/ is a folder."
+        XCTAssertEqual(SpeechText.shortenPaths(text), text)
+    }
+
+    func testDotFilesKeepTheirName() {
+        XCTAssertEqual(SpeechText.shortenPaths("Edit the repo/.gitignore now."), "Edit the .gitignore now.")
+    }
+
+    func testTextWithoutSlashesIsUnchanged() {
+        let text = "Done. ReplyPlanner.swift changed and the tests pass.\n\nAll green."
+        XCTAssertEqual(SpeechText.shortenPaths(text), text)
+    }
+}

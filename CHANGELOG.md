@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- "Shorten long replies on local voices" in Settings > General. Off by default, so Kokoro and Pocket read long replies in full; API voices still shorten them.
+- File paths and web links are shortened before they are spoken: a path is read as its file name and a link as its site name.
+
 ### Removed
 - The Breeze provider and its voice designs. A profile that used Breeze now speaks with Kokoro.
 
