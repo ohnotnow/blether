@@ -13,3 +13,4 @@ xcuserdata/
 training/*.mp3
 training/*.wav
 training/*.safetensors
+/NATIVE.md
