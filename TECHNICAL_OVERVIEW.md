@@ -39,7 +39,7 @@ Everything is wired together at launch in `Sources/Blether/BletherApp.swift`.
 5. `Speech/Pronunciations` swaps each clip's text for its phonetic
    spellings (below). The planner and the LLM never see the swapped text.
 6. The profile's provider renders each line to audio. API providers are
-   capped at 800 characters after compression, Kokoro and Pocket at 3000,
+   capped at 800 characters after compression, the local providers at 3000,
    because the API providers bill per character.
 7. Clips join `PlaybackQueue` and play in order. Stop kills the current clip
    and drops the queue. With listening on, stop skips straight to the mic.
@@ -93,7 +93,7 @@ badge once any LLM has answered.
 ## Speech providers
 
 `Providers/Provider.swift` is the protocol and `ProviderRegistry` holds the
-seven: Kokoro and Pocket, which run on this Mac, then ElevenLabs,
+eight: Kokoro, Pocket and Libra, which run on this Mac, then ElevenLabs,
 OpenAI, xAI, Mistral and Gemini. The five API providers
 share `SpeechHTTP`. Keys live in the macOS Keychain under the service
 `uk.ohnotnow.blether` (`Settings/KeychainStore.swift`), one item per
@@ -182,6 +182,31 @@ every clip so the speech averages -20 dBFS, capped so no peak goes above
 Numbers, on an M6: the model loads in under a second once downloaded, a
 catalogue voice takes a second or two to fetch the first time, and speech
 comes out 13 to 17 times faster than it plays.
+
+### Libra
+
+[Libra-TTS](https://huggingface.co/Ekam/Libra-TTS) runs in a third helper,
+`Helpers/libra.py`, on Kokoro's protocol, started like Pocket's when a
+profile uses it. Its MLX code is only in the author's `libra-tts` package,
+which is not on PyPI: the helper's inline metadata pins a GitHub commit,
+and the weights are fetched at a pinned Hugging Face revision
+(`MODEL_REVISION`) so the two cannot drift apart. Update both together.
+
+The eight voices come from the model's config. The request carries no
+language: Libra detects each sentence's language from its script, and a
+language code sent with English text changes almost nothing, so it cannot
+give an accent the way Kokoro's voices do (tried 2026-11-30, ant
+blether-8PMvD). An unknown voice id speaks as Libra's default, `nina`.
+Clips are brought to Pocket's loudness (-20 dBFS speech, -1 dBFS peak);
+Libra came out about 5 dB louder than Kokoro otherwise. Like the old Breeze
+helper it clears MLX's buffer cache after every request.
+
+Libra has speaking styles (calm, wry, serious and others) that could carry
+tone; nothing uses them yet. A pace ("fast") is only accepted alongside a
+style and made clips just 3 to 5% shorter.
+
+Numbers, on an M6: about 5 seconds to warm up once downloaded, then speech
+5 to 9 times faster than it plays.
 
 ### Gemini
 

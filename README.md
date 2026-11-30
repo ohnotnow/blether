@@ -31,7 +31,7 @@ The name is Scots for a long chatty back-and-forth.
   everything.
 - One LLM writes a short in-character preamble, compresses long replies for
   listening, and quips in character when Claude is waiting for you. The
-  local voices (Kokoro and Pocket) read long replies in full unless you
+  local voices (Kokoro, Pocket and Libra) read long replies in full unless you
   switch on "Shorten long replies on local voices" in Settings > General.
 - File paths and web links are shortened before they are spoken:
   `Sources/Blether/SpeechText.swift:42` is read as "SpeechText", and a link
@@ -54,6 +54,7 @@ Text-to-speech, pick one per profile:
 |---|---|---|
 | [Kokoro-82M](https://huggingface.co/mlx-community/Kokoro-82M-bf16) | Nothing - runs on-device | Default. English, French, Spanish, Italian, Portuguese, Hindi, Chinese |
 | [Pocket TTS](https://kyutai.org/blog/2026-01-13-pocket-tts/) | Nothing - runs on-device, on the CPU | English. Kyutai's voices plus three of Blether's own, see below |
+| [Libra-TTS](https://huggingface.co/Ekam/Libra-TTS) | Nothing - runs on-device | Eight voices, 16 languages, see below |
 | ElevenLabs | API key | Lists your account's voices |
 | OpenAI | API key | Fixed voice list |
 | xAI | API key | Lists your account's voices |
@@ -161,7 +162,7 @@ character, in a language picked at random from the list in Settings >
 General. The list is one language per line with a weight after a space,
 such as `French 5`; the name is sent to the LLM as written, so
 `Glaswegian 3` works too. A profile that speaks through a local model
-(Kokoro or Pocket) always quips in English: small local models
+(Kokoro, Pocket or Libra) always quips in English: small local models
 can turn another language into a long stream of loud gibberish.
 
 ## First run
@@ -214,8 +215,8 @@ string to paste under each profile.
 
 Off by default. Switched on, Blether works out the mood of each reply and
 the voice matches it where the provider can: Mistral by picking the styled
-variant of the voice, OpenAI and Gemini by a delivery instruction. Kokoro, Pocket, ElevenLabs
-and xAI sound the same either way. The preamble is not affected. Choose the
+variant of the voice, OpenAI and Gemini by a delivery instruction. Kokoro, Pocket, Libra,
+ElevenLabs and xAI sound the same either way. The preamble is not affected. Choose the
 classifier in the Tone group on the LLM page. If it fails, the reply is
 spoken neutral and the log says why.
 
@@ -239,6 +240,21 @@ Pocket voices, name it, and it appears in the profile voice pickers.
 Like Kokoro it runs through uv. It only starts once a profile uses it,
 and the first time it downloads the model; the menubar says "Pocket:
 warming up" meanwhile. Using the voices needs no Hugging Face account.
+
+## Libra
+
+[Libra-TTS](https://huggingface.co/Ekam/Libra-TTS) is a small, fast model
+distilled from Alibaba's Qwen3-TTS. It runs on the Mac's GPU through MLX,
+makes speech several times faster than it plays, and stays clear on long
+replies. It has eight voices: Nina, Sofia, Aliya, Maya, Omar, Jon, Bob and
+Sam. Each can speak all of its 16 languages, and the language of each
+sentence is worked out from its script, so English text is read in English.
+The voices all have much the same neutral accent; asking for another
+language with English text does not change it.
+
+Like Kokoro it runs through uv. It only starts once a profile uses it, and
+the first time it downloads about 1 GB; the menubar says "Libra: warming
+up" meanwhile.
 
 ## Gemini
 
@@ -395,6 +411,10 @@ Blether stands on other people's open source work:
   CPU text-to-speech model, run through their
   [pocket-tts](https://pypi.org/project/pocket-tts/) package, which also
   cloned Blether's own voices. The package is MIT, the model CC-BY-4.0.
+- [Libra-TTS](https://huggingface.co/Ekam/Libra-TTS), a distillation of
+  Qwen3-TTS, run through its author's
+  [libra-tts](https://github.com/ekambrar100/Libra-TTS) package on MLX.
+  Apache-2.0.
 
 ## Licence
 

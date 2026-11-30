@@ -23,8 +23,9 @@ per-design Faster/Better setting (ant blether-vNbF9). On 2026-09-24 Breeze's
 voice kept drifting (even switching sex), so Pocket TTS came in as a third
 local provider with three voices cloned from the user's ElevenLabs designs.
 On 2026-11-30 Breeze was removed: it turned muddy and the user rarely used
-it (ant blether-aAk3t). Libra-TTS is planned as the next local voice (ant
-blether-8PMvD, ait blether-JyHaE).
+it (ant blether-aAk3t), and Libra-TTS came in as the third local provider
+(ant blether-8PMvD). The same day local voices stopped summarising long
+replies by default, and file paths started being shortened before speech.
 What is left is slice 9 (retire the Python repos). README.md says what the app does; this file says how we
 work on it.
 
@@ -147,7 +148,9 @@ means the mic; "Listen on the network" is remote mode and unrelated.
   which keeps `Helpers/kokoro.py` alive and talks JSON lines to it;
   `PocketProvider` does the same with `Helpers/pocket.py`, started only
   when a profile uses it, with blether's own cloned voices in
-  `Helpers/pocket-voices/` (ant blether-RiaQz, blether-xhLum); the five API providers (Gemini through OpenRouter) share
+  `Helpers/pocket-voices/` (ant blether-RiaQz, blether-xhLum);
+  `LibraProvider` is a third helper, `Helpers/libra.py`, with the package
+  commit and model revision pinned together (ant blether-8PMvD); the five API providers (Gemini through OpenRouter) share
   `SpeechHTTP`), `PlaybackQueue` plays them one
   at a time. The profile chooses the provider. The log is `~/Library/Logs/blether.log`;
   lines that would carry spoken or heard words go through `Log.content`,

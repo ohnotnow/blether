@@ -98,6 +98,15 @@ struct BletherApp: App {
                     pocket.stop()
                 }
             }
+            if let libra = registry.provider(id: "libra") as? LibraProvider {
+                // Like Pocket: warm at launch only if a profile speaks with it, else on first use.
+                if settings.profiles.contains(where: { $0.providerID == "libra" }) {
+                    Task { await libra.start() }
+                }
+                NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
+                    libra.stop()
+                }
+            }
         }
         self.registry = registry
         self.ears = ears
@@ -111,13 +120,14 @@ struct BletherApp: App {
         _appState = State(initialValue: state)
     }
 
-    /// The two local providers first, then the five API providers. Each reads its key from Keychain at call time, off
+    /// The three local providers first, then the five API providers. Each reads its key from Keychain at call time, off
     /// the main actor, through `apiKeyReader`.
     @MainActor
     private static func makeRegistry(settings: AppSettings, state: AppState) -> ProviderRegistry {
         ProviderRegistry([
             makeKokoro(settings: settings, state: state),
             makePocket(settings: settings, state: state),
+            makeLibra(settings: settings, state: state),
             ElevenLabsProvider(apiKey: settings.apiKeyReader(for: "elevenlabs")),
             OpenAIProvider(apiKey: settings.apiKeyReader(for: "openai")),
             XAIProvider(apiKey: settings.apiKeyReader(for: "xai")),
@@ -143,6 +153,28 @@ struct BletherApp: App {
                 case .starting: state.providerStatus = "Kokoro: warming up"
                 case .ready: state.providerStatus = nil
                 case .failed(let message): state.providerStatus = "Kokoro: \(message)"
+                }
+            }
+        }
+    }
+
+    /// Libra through its bundled helper, or a stand-in that fails audibly when uv or the script is missing.
+    @MainActor
+    private static func makeLibra(settings: AppSettings, state: AppState) -> any Provider {
+        guard let script = Bundle.main.url(forResource: "libra", withExtension: "py") else {
+            state.libraStatus = "Libra: helper script missing from the app bundle"
+            return UnavailableProvider(name: "libra", reason: "helper script missing")
+        }
+        guard let uv = UVLocator.find(override: settings.uvPath) else {
+            state.libraStatus = "Libra: uv not found, set its path in Settings > Advanced"
+            return UnavailableProvider(name: "libra", reason: "uv not found")
+        }
+        return LibraProvider(executable: uv, arguments: ["run", script.path]) { newState in
+            Task { @MainActor in
+                switch newState {
+                case .starting: state.libraStatus = "Libra: warming up"
+                case .ready: state.libraStatus = nil
+                case .failed(let message): state.libraStatus = "Libra: \(message)"
                 }
             }
         }
@@ -274,7 +306,7 @@ struct BletherApp: App {
             // Status lines live below Quit, in a dead-end after a divider, so a line vanishing (Kokoro
             // warming up, say) cannot shift the items above it under a moving mouse. The user clicked
             // Quit instead of Settings twice that way (2026-09-19).
-            let status = [appState.listenerError, appState.providerStatus, appState.pocketStatus, appState.listeningStatus, appState.channelError, appState.streamStatus].compactMap { $0 }
+            let status = [appState.listenerError, appState.providerStatus, appState.pocketStatus, appState.libraStatus, appState.listeningStatus, appState.channelError, appState.streamStatus].compactMap { $0 }
             if !status.isEmpty {
                 Divider()
                 ForEach(status, id: \.self) { line in

@@ -27,6 +27,8 @@ targets:
         buildPhase: resources
       - path: Helpers/pocket.py
         buildPhase: resources
+      - path: Helpers/libra.py
+        buildPhase: resources
       - path: Helpers/pocket-voices
         type: folder
         buildPhase: resources

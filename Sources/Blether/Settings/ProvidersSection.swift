@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One key row per Keychain account, so providers that share a key (OpenRouter's) share a row.
-/// Kokoro and Pocket run locally and have no row.
+/// Kokoro, Pocket and Libra run locally and have no row.
 struct ProvidersSection: View {
     @Bindable var settings: AppSettings
     let registry: ProviderRegistry
@@ -19,7 +19,7 @@ struct ProvidersSection: View {
         } header: {
             Text("Providers")
         } footer: {
-            Text("Keys stay in your macOS Keychain and are sent only to that service. Kokoro and Pocket run locally and need none. Each profile picks which provider speaks it.")
+            Text("Keys stay in your macOS Keychain and are sent only to that service. Kokoro, Pocket and Libra run locally and need none. Each profile picks which provider speaks it.")
         }
     }
 }
