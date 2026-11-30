@@ -30,8 +30,8 @@ final class VoiceSampler {
 
     /// Plays the sample for `voice` under `providerID`, synthesising it first if it is not cached.
     /// `name` is what the line calls the voice: the list's name, or the raw id when the list has none.
-    /// `variant` is anything else that changes the sound under the same id (a Breeze design's
-    /// description and quality), so an edit makes a fresh sample instead of replaying the old one.
+    /// `variant` is anything else that changes the sound under the same id (when a Pocket voice
+    /// file last changed), so an edit makes a fresh sample instead of replaying the old one.
     func play(providerID: String, voiceID: String, name: String, variant: String? = nil) async throws {
         let text = String(format: Self.line, name)
         let key = "\(providerID)-\(voiceID)"

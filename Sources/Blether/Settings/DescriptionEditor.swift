@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// One sheet for adding and editing a named description: a persona or a Breeze voice design. Save
-/// hands back trimmed strings, plus the quality when one was given (designs only); the store does the rest.
+/// One sheet for adding and editing a named description, such as a persona. Save hands back
+/// trimmed strings; the store does the rest.
 struct DescriptionEditor: View {
     enum Mode: Identifiable {
         case add
@@ -18,17 +18,15 @@ struct DescriptionEditor: View {
     let mode: Mode
     /// Shown under the description: how to write one.
     let help: String
-    let onSave: (_ name: String, _ description: String, _ quality: BreezeQuality?) -> Void
+    let onSave: (_ name: String, _ description: String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
     @State private var description: String
-    @State private var quality: BreezeQuality?
 
-    init(mode: Mode, help: String, quality: BreezeQuality? = nil, onSave: @escaping (_ name: String, _ description: String, _ quality: BreezeQuality?) -> Void) {
+    init(mode: Mode, help: String, onSave: @escaping (_ name: String, _ description: String) -> Void) {
         self.mode = mode
         self.help = help
         self.onSave = onSave
-        _quality = State(initialValue: quality)
         if case .edit(_, let name, let description) = mode {
             _name = State(initialValue: name)
             _description = State(initialValue: description)
@@ -46,21 +44,12 @@ struct DescriptionEditor: View {
             Text(help)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            if let chosen = quality {
-                Picker("Quality", selection: Binding { chosen } set: { quality = $0 }) {
-                    ForEach(BreezeQuality.allCases, id: \.self) { Text($0.displayName).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                Text("Better sounds noticeably richer and takes about twice as long to make. Faster suits long replies; for one voice at both, add it twice.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
             HStack {
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(saveTitle) {
-                    onSave(trimmed(name), trimmed(description), quality)
+                    onSave(trimmed(name), trimmed(description))
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -69,8 +58,8 @@ struct DescriptionEditor: View {
         }
         .formStyle(.grouped)
         .frame(minWidth: 440, minHeight: 260)
-        // A grouped Form scrolls; this sizes the sheet to its content instead, so the Breeze quality
-        // rows and larger text sizes fit without a scroll bar.
+        // A grouped Form scrolls; this sizes the sheet to its content instead, so larger text
+        // sizes fit without a scroll bar.
         .fixedSize(horizontal: false, vertical: true)
     }
 

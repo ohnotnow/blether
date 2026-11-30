@@ -67,9 +67,8 @@ final class VoiceSamplerTests: XCTestCase {
     func testAVariantMakesAFreshStemAndNoVariantKeepsTheOldOne() {
         let plain = VoiceSampler.fileStem(providerID: "mistral", voiceID: "fr/slug one", text: "x")
         XCTAssertEqual(plain, "mistral-fr%2Fslug%20one-2d711642", "the hash from before variants existed, so caches stay valid")
-        let deep = VoiceSampler.fileStem(providerID: "breeze", voiceID: "servalan", text: "x", variant: "Deep.\nbetter")
-        XCTAssertNotEqual(deep, VoiceSampler.fileStem(providerID: "breeze", voiceID: "servalan", text: "x", variant: "Deeper.\nbetter"))
-        XCTAssertNotEqual(deep, VoiceSampler.fileStem(providerID: "breeze", voiceID: "servalan", text: "x", variant: "Deep.\nfaster"))
-        XCTAssertNotEqual(deep, VoiceSampler.fileStem(providerID: "breeze", voiceID: "servalan", text: "x"))
+        let first = VoiceSampler.fileStem(providerID: "pocket", voiceID: "servalan", text: "x", variant: "1700000000")
+        XCTAssertNotEqual(first, VoiceSampler.fileStem(providerID: "pocket", voiceID: "servalan", text: "x", variant: "1700000001"))
+        XCTAssertNotEqual(first, VoiceSampler.fileStem(providerID: "pocket", voiceID: "servalan", text: "x"))
     }
 }

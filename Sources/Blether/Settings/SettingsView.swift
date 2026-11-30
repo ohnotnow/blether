@@ -51,7 +51,6 @@ struct SettingsView: View {
                 case .personas: PersonasSection(settings: settings)
                 case .providers:
                     ProvidersSection(settings: settings, registry: registry)
-                    BreezeSection(settings: settings)
                     PocketSection(registry: registry)
                 case .llm:
                     LLMSection(settings: settings)

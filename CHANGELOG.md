@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- The Breeze provider and its voice designs. A profile that used Breeze now speaks with Kokoro.
+
 ## [1.2.0] - 2026-09-30
 
 ### Added

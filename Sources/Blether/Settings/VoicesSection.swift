@@ -53,10 +53,8 @@ struct VoicesSection: View {
 
     private var editingProvider: any Provider { registry.provider(id: editingProfile.providerID) }
 
-    /// Breeze's voices are the designs in Settings, read on every render so one added on the TTS
-    /// Providers page is here without reopening the window.
     private var voices: [Voice] {
-        editingProvider.name == "breeze" ? settings.voiceDesigns.map(\.voice) : voicesByProvider[editingProvider.name] ?? []
+        voicesByProvider[editingProvider.name] ?? []
     }
 
     /// Once per provider per window, until Retry clears the entry. A failure is shown at each voice row.
@@ -229,15 +227,10 @@ struct VoicesSection: View {
         .accessibilityLabel(playing ? "Stop the sample of \(name)" : "Play a sample of \(name)")
     }
 
-    /// What else decides a sample's sound under the same id: for Breeze, the design the provider will
-    /// actually use (the first one for an unknown id) and its quality; for Pocket, when an added voice's
-    /// file last changed, so replacing it plays a fresh sample. Nil for every other provider.
+    /// What else decides a sample's sound under the same id: for Pocket, when an added voice's file
+    /// last changed, so replacing it plays a fresh sample. Nil for every other provider.
     private func sampleVariant(_ voiceID: String) -> String? {
-        if editingProvider.name == "pocket" { return PocketVoices().stamp(id: voiceID) }
-        guard editingProvider.name == "breeze" else { return nil }
-        let designs = settings.voiceDesigns
-        let design = designs.first { $0.id == voiceID } ?? designs.first
-        return (design?.description ?? "") + "\n" + (design?.quality.rawValue ?? "")
+        editingProvider.name == "pocket" ? PocketVoices().stamp(id: voiceID) : nil
     }
 
     private func retryVoices() {

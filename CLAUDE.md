@@ -22,6 +22,9 @@ the quiet Mac: Better was too slow for long replies, so quality became a
 per-design Faster/Better setting (ant blether-vNbF9). On 2026-09-24 Breeze's
 voice kept drifting (even switching sex), so Pocket TTS came in as a third
 local provider with three voices cloned from the user's ElevenLabs designs.
+On 2026-11-30 Breeze was removed: it turned muddy and the user rarely used
+it (ant blether-aAk3t). Libra-TTS is planned as the next local voice (ant
+blether-8PMvD, ait blether-JyHaE).
 What is left is slice 9 (retire the Python repos). README.md says what the app does; this file says how we
 work on it.
 
@@ -69,7 +72,8 @@ to re-derive it or, worse, re-argue it.
    list, the user's decisions made while using it: looking at an LLM
    provider must not switch to it, content logging off by default, unique
    profile names, status lines below Quit) and `blether-UYWmj` (the icon).
-11. The Breeze notes (slice 13): `ant show blether-WtzbG` (M6 timings, the
+11. History only, since Breeze was removed on 2026-11-30 (`ant show
+   blether-aAk3t`): the Breeze notes (slice 13), `ant show blether-WtzbG` (M6 timings, the
    user's decisions, why a design is text and not a sample),
    `blether-gzXn6` with `blether-uHwCr` (how to write a design; the four
    approved designs), `blether-2LALH` (Servalan is the user's name for one
@@ -141,10 +145,8 @@ means the mic; "Listen on the network" is remote mode and unrelated.
   the reply when tone is on), `Providers/` synthesise them
   (`ProviderRegistry` holds them all; `KokoroProvider` over `HelperProcess`,
   which keeps `Helpers/kokoro.py` alive and talks JSON lines to it;
-  `BreezeProvider` does the same with `Helpers/breeze.py`, started only
-  when a profile uses it, sending each clip's voice design and quality
-  from `Settings/VoiceDesign.swift`; `PocketProvider` is a third helper,
-  `Helpers/pocket.py`, with blether's own cloned voices in
+  `PocketProvider` does the same with `Helpers/pocket.py`, started only
+  when a profile uses it, with blether's own cloned voices in
   `Helpers/pocket-voices/` (ant blether-RiaQz, blether-xhLum); the five API providers (Gemini through OpenRouter) share
   `SpeechHTTP`), `PlaybackQueue` plays them one
   at a time. The profile chooses the provider. The log is `~/Library/Logs/blether.log`;
@@ -153,8 +155,8 @@ means the mic; "Listen on the network" is remote mode and unrelated.
   holds the UserDefaults-backed store (`AppSettings`) and the settings
   window: `SettingsView` is a sidebar of pages (General, Profiles, Personas,
   TTS Providers, LLM, Listening) and each page is one or two `*Section`
-  files. `DescriptionEditor` is the one sheet for adding or editing a
-  persona or a Breeze voice design. `Speech/VoiceSampler` plays and caches the per-voice sample behind
+  files. `DescriptionEditor` is the sheet for adding or editing a
+  persona. `Speech/VoiceSampler` plays and caches the per-voice sample behind
   the Play buttons. `MenuBarIcon` draws the robot head in code as a template
   image; there is no icon asset. `LLM/` is the chat-completions client plus
   `LLMProvider`, the preset table (Anthropic, OpenAI, xAI, Mistral,

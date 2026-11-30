@@ -3,7 +3,7 @@
 final class ProviderRegistry: Sendable {
     static let defaultID = "kokoro"
     /// Providers that run on this Mac and so have no API key.
-    static let localIDs: Set<String> = ["kokoro", "breeze", "pocket"]
+    static let localIDs: Set<String> = ["kokoro", "pocket"]
 
     /// In display order.
     let all: [any Provider]
@@ -31,7 +31,6 @@ final class ProviderRegistry: Sendable {
     static func displayName(id: String) -> String {
         switch id {
         case "kokoro": "Kokoro"
-        case "breeze": "Breeze"
         case "pocket": "Pocket"
         case "elevenlabs": "ElevenLabs"
         case "openai": "OpenAI"

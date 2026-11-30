@@ -1,6 +1,6 @@
 /// Stands in when a local provider cannot start at all (no uv, no bundled script). Every clip fails, so
 /// the pipeline beeps and the menubar line explains why, rather than the app having no provider.
-/// Breeze's stand-in keeps the name "breeze" so it stays in the provider list with its error showing.
+/// Pocket's stand-in keeps the name "pocket" so it stays in the provider list with its error showing.
 struct UnavailableProvider: Provider {
     var name = "unavailable"
     let maxMainCharacters = 3000

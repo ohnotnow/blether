@@ -87,7 +87,7 @@ badge once any LLM has answered.
 ## Speech providers
 
 `Providers/Provider.swift` is the protocol and `ProviderRegistry` holds the
-eight: Kokoro, Breeze and Pocket, which run on this Mac, then ElevenLabs,
+seven: Kokoro and Pocket, which run on this Mac, then ElevenLabs,
 OpenAI, xAI, Mistral and Gemini. The five API providers
 share `SpeechHTTP`. Keys live in the macOS Keychain under the service
 `uk.ohnotnow.blether` (`Settings/KeychainStore.swift`), one item per
@@ -136,9 +136,9 @@ a field for its location (`Providers/UVLocator`).
 ### Pocket
 
 [Pocket TTS](https://kyutai.org/blog/2026-01-13-pocket-tts/) runs through
-Kyutai's own `pocket-tts` package, PyTorch on the CPU, in a third helper,
+Kyutai's own `pocket-tts` package, PyTorch on the CPU, in a second helper,
 `Helpers/pocket.py`, on Kokoro's protocol. It starts when a profile uses
-it (at launch if one already does), like Breeze. The request carries no
+it (at launch if one already does). The request carries no
 language: the English model reads every text.
 
 A Pocket voice is a saved state: a few megabytes of the model's memory
