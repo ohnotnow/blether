@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-01
+
 ### Added
 - Libra-TTS, a third local provider: eight voices, run on the GPU through MLX.
 - "Shorten long replies on local voices" in Settings > General. Off by default, so Kokoro and Pocket read long replies in full; API voices still shorten them.
