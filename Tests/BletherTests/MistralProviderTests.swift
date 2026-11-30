@@ -29,7 +29,7 @@ final class MistralProviderTests: XCTestCase {
             XCTAssertEqual(request.url?.absoluteString, "https://api.mistral.ai/v1/audio/speech")
             let json = try ProviderTestSupport.json(request)
             XCTAssertEqual(json["input"] as? String, "Hello")
-            XCTAssertEqual(json["model"] as? String, "voxtral-mini-tts-2603")
+            XCTAssertEqual(json["model"] as? String, "voxtral-mini-tts-3-0")
             XCTAssertEqual(json["voice_id"] as? String, "gb_jane")
             XCTAssertEqual(json["response_format"] as? String, "mp3")
             XCTAssertEqual(json.count, 4)
@@ -83,7 +83,7 @@ final class MistralProviderTests: XCTestCase {
     }
 
     func testReplyWithoutAudioDataIsNoAudio() async {
-        ProviderTestSupport.respond(200, Data(#"{"model":"voxtral-mini-tts-2603"}"#.utf8))
+        ProviderTestSupport.respond(200, Data(#"{"model":"voxtral-mini-tts-3-0"}"#.utf8))
         do {
             _ = try await provider.synthesise("x", voice: "gb_jane", language: nil, tone: nil)
             XCTFail("expected a throw")
