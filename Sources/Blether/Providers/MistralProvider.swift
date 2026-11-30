@@ -9,7 +9,8 @@ final class MistralProvider: Provider, Sendable {
     let name = "mistral"
     /// Billed per character, so the old cap stays.
     let maxMainCharacters = 800
-    static let model = "voxtral-mini-tts-2603"
+    /// static let model = "voxtral-mini-tts-2603"
+    static let model = "voxtral-mini-tts-3-0"
     /// Read at call time so a key saved in Settings is used on the next reply without a relaunch.
     let apiKey: @Sendable () -> String?
     let session: URLSession
